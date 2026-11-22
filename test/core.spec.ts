@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest'
 import {
   Allowlist,
   ConversationQueue,
+  compareUpdateIds,
+  isNewer,
   retryDelayMs,
   splitText,
-} from '../src/core.js'
-import type { CursorStore, HostPort, InboundMessage, PlatformAdapter } from '../src/core.js'
+} from '../src/index.js'
+import type { CursorStore, HostPort, InboundMessage, PlatformAdapter, UpdateId } from '../src/index.js'
 import { dispatchOnce } from '../src/dispatch.js'
 
-function memoryCursor(): CursorStore & { seen: Map<string, number> } {
-  const seen = new Map<string, number>()
+function memoryCursor(): CursorStore & { seen: Map<string, UpdateId> } {
+  const seen = new Map<string, UpdateId>()
   return {
     seen,
     get: async (conversation) => seen.get(conversation),
@@ -105,6 +107,19 @@ describe('per-conversation queue', () => {
     await expect(failing).rejects.toThrow('boom')
     await third
     expect(order).toEqual(['first-start', 'first-end', 'second', 'third'])
+  })
+})
+
+describe('update id ordering', () => {
+  it('orders numbers, numeric strings (snowflakes) and text ids without losing precision', () => {
+    expect(compareUpdateIds(2, 1)).toBeGreaterThan(0)
+    // Two Discord snowflakes that differ only beyond the safe-integer range.
+    expect(compareUpdateIds('1200000000000000001', '1200000000000000000')).toBeGreaterThan(0)
+    expect(compareUpdateIds('1200000000000000000', '1200000000000000001')).toBeLessThan(0)
+    expect(compareUpdateIds(5, '5')).toBe(0)
+    expect(isNewer('10', '9')).toBe(true)
+    expect(isNewer('9', '10')).toBe(false)
+    expect(isNewer('anything', undefined)).toBe(true)
   })
 })
 

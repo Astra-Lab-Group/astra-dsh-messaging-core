@@ -1,5 +1,6 @@
 import type { Allowlist, ConversationQueue, CursorStore, HostPort, PlatformAdapter } from './core.js'
 import { splitText } from './core.js'
+import { isNewer } from './updateid.js'
 
 export interface DispatchDeps {
   readonly adapter: PlatformAdapter
@@ -35,7 +36,7 @@ export async function dispatchOnce(deps: DispatchDeps): Promise<DispatchReport> 
     if (!allowlist.admits(message)) continue
     admitted += 1
     const last = await cursor.get(message.conversation)
-    if (last !== undefined && message.updateId <= last) {
+    if (!isNewer(message.updateId, last)) {
       deduped += 1
       continue
     }

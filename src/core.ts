@@ -7,12 +7,14 @@
  * Protocol Host.
  */
 
+import type { UpdateId } from './updateid.js'
+
 /** One inbound message, already normalised by an adapter. */
 export interface InboundMessage {
   /** Platform conversation id, e.g. a Telegram chat id. */
   readonly conversation: string
   /** Monotonic platform update id, used for deduplication. */
-  readonly updateId: number
+  readonly updateId: UpdateId
   /** Sender identity, used for admission. */
   readonly sender: string
   readonly text: string
@@ -26,8 +28,8 @@ export interface HostPort {
 
 /** Persistence the core needs: a cursor per conversation. */
 export interface CursorStore {
-  get(conversation: string): Promise<number | undefined>
-  set(conversation: string, updateId: number): Promise<void>
+  get(conversation: string): Promise<UpdateId | undefined>
+  set(conversation: string, updateId: UpdateId): Promise<void>
 }
 
 /**
