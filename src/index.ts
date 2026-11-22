@@ -1,3 +1,6 @@
 export * from './core.js'
 export * from './dispatch.js'
 export * from './updateid.js'
+export * from './cursor.js'
+export * from './host-port.js'
+export * from './loops.js'
