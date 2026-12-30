@@ -1,18 +1,34 @@
-# astra-dsh-messaging-core
-
-The platform-agnostic messaging core for Astra Harness: admission (allowlist, default-deny),
-deduplication, chunking, the outbound queue with retry and backoff, and the two loop shapes
-(gateway and polling). Platform adapters are thin translation layers that feed events in and
-ship messages out; one adapter per platform, official APIs only — personal-account automation
-is out of scope by policy.
-
-Credentials come from the environment; no token reaches a profile, a log line, or a decision
-record.
-
-Toolchain: `guix shell -m ../astra-harness/.guix/manifest.scm`. Contract: `docs/design/main.md`.
-
+---
+description: "The platform-agnostic messaging core for Astra Harness: admission (allowlist, default-deny), deduplication, chunking, the outbound queue with retry and backoff, and the two loop shapes."
+kind: "package-reference"
 ---
 
-## 中文摘要
+# astra-dsh-messaging-core
 
-Astra Harness 的平台无关消息核心：准入（白名单、默认拒绝）、去重、分块、带重试与退避的出站队列，以及两种循环形态（网关与轮询）。平台适配器是薄翻译层，只负责把事件送进来、把消息送出去；每个平台一个适配器，只用官方 API——按策略排除个人账号自动化。凭据来自环境变量，任何 token 都不会进入 profile、日志或决策记录。
+English | [中文](README.zh.md)
+
+## Summary
+
+
+The platform-agnostic messaging core for Astra Harness: admission (allowlist, default-deny), deduplication, chunking, the outbound queue with retry and backoff, and the two loop shapes (gateway and polling).
+
+Platform adapters are thin translation layers that feed events in and ship messages out; one adapter per platform, official APIs only — personal-account automation is out of scope by policy.
+
+The toolchain is the distribution manifest: `guix shell -m ../astra-harness/.guix/manifest.scm`.
+
+See `docs/design/` for the contract (English and Chinese).
+## Table of Contents
+
+## Dev Note
+
+Build and test with the repository's standard workflow (`pnpm run build`, `pnpm run test`); see `AGENTS.md` for the loop.
+
+## Model Experience
+
+This package defines no model-facing surface: it moves messages between a platform and the harness, and the model sees them only as the conversation they become.
+
+## Known Limitations and Deferred Work
+
+- **Credentials come from the environment** — no token reaches a profile, a log line, or a decision record.
+- **Official APIs only** — personal-account automation is out of scope by policy.
+- **Adapters are separate packages** — this core carries no platform code; each adapter is its own package.
